@@ -45,6 +45,19 @@ body {
   margin-inline: auto;
 }
 
+/* Instalada en el iPhone, la página pasa por debajo de la hora y la batería.
+   Esta franja lo tapa. En Safari mide 0 y no se ve. */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--fondo);
+}
+
 h1, h2, h3, h4, p { margin: 0; }
 
 button {
@@ -108,6 +121,11 @@ button {
 
 .boton-suave:active { background: #2b2f37; }
 
+/* Color de cada grupo de mezclas (el de la tabla). */
+.grupo--segura, [data-grupo="segura"] { --c: var(--segura); }
+.grupo--giro, [data-grupo="giro"] { --c: var(--giro); }
+.grupo--especial, [data-grupo="especial"] { --c: var(--especial); }
+
 /* ---------- Deck de pads ---------- */
 
 .deck {
@@ -123,8 +141,10 @@ button {
   padding-inline: 2px;
 }
 
+.deck__titulo + .deck__modo { margin-top: 10px; }
+
 .deck__modo {
-  margin: 12px 2px 8px;
+  margin: 18px 2px 8px;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--tenue);
@@ -133,7 +153,7 @@ button {
 .pads {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
+  gap: 14px 8px; /* entre filas entra la etiqueta de la mezcla */
 }
 
 /* Color por número: --h es el tono; A más pastel, B más saturada (como la tabla). */
@@ -151,8 +171,8 @@ button {
   -webkit-appearance: none;
   border: 0;
   border-radius: 11px;
-  min-height: 56px;
-  padding: 6px 2px;
+  min-height: 58px;
+  padding: 4px 2px 12px; /* abajo queda lugar para la etiqueta */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -194,6 +214,52 @@ button {
 
 .pad.is-actual:focus-visible { outline-offset: 6px; }
 
+/* Etiqueta del pad prendido: qué mezcla es, con el color de su grupo.
+   Va montada sobre el borde de abajo para no mover el código ni el nombre. */
+.pad__mezcla {
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%);
+  min-width: 34px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: var(--deck);
+  box-shadow: 0 0 0 1.5px var(--c);
+  color: var(--c);
+  font: 800 11px/1 var(--f-texto);
+  white-space: nowrap;
+}
+
+.pad__mezcla:empty { display: none; }
+
+.leyenda {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 16px 2px 0;
+  padding: 0;
+  font-size: 12.5px;
+  color: var(--tenue);
+}
+
+.leyenda[hidden] { display: none; }
+
+.leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leyenda li::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
 /* ---------- Resultado ---------- */
 
 .vacio {
@@ -206,12 +272,32 @@ button {
 
 .vacio p + p { margin-top: 6px; font-size: 14.5px; }
 
+.resultado {
+  margin-top: 14px;
+  scroll-margin-top: env(safe-area-inset-top, 0px);
+}
+
+/* Barra de la tonalidad actual. Queda fija arriba al bajar por la lista,
+   con el camino que venís armando y la flecha para volver a los botones. */
 .actual {
-  margin-top: 24px;
-  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 12px);
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px 0;
+  background: var(--fondo);
+  border-bottom: 1px solid var(--linea);
+  /* el fondo llega de borde a borde sin sacar la barra de su columna */
+  box-shadow: 0 0 0 100vmax var(--fondo);
+  clip-path: inset(0 -100vmax);
 }
 
 .actual h2 {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -219,24 +305,96 @@ button {
 }
 
 .actual__clave {
-  font: 800 46px/1 var(--f-clave);
+  font: 800 44px/1 var(--f-clave);
   letter-spacing: -0.03em;
   color: hsl(var(--h) 85% 70%);
   text-shadow: 0 0 22px hsl(var(--h) 95% 60% / 0.45);
 }
 
 .actual__nombre {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 700;
 }
 
-.actual p { margin-top: 6px; font-size: 14.5px; }
+/* Con camino: la tonalidad arriba y el nombre abajo, para que entre todo en un renglón. */
+.actual--con-camino h2 {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  row-gap: 3px;
+}
 
-.grupo { margin-top: 22px; }
+.actual--con-camino .actual__clave { font-size: 32px; }
 
-.grupo--segura { --c: var(--segura); }
-.grupo--giro { --c: var(--giro); }
-.grupo--especial { --c: var(--especial); }
+.actual--con-camino .actual__nombre {
+  max-width: 100%;
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.camino {
+  flex: none;
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.camino li {
+  display: flex;
+  align-items: center;
+}
+
+.camino li::after {
+  content: "›";
+  width: 14px;
+  text-align: center;
+  font-size: 18px;
+  color: var(--tenue);
+}
+
+.camino__paso {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  font: 800 15px/1 var(--f-clave);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  opacity: 0.85;
+}
+
+.camino__paso:active { opacity: 1; }
+
+/* En pantallas angostas entran dos pasos anteriores en vez de tres. */
+@media (max-width: 379px) {
+  .camino li:first-child:nth-last-child(3) { display: none; }
+}
+
+.actual__subir {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  background: var(--superficie);
+  visibility: hidden;
+}
+
+.pads-lejos .actual__subir { visibility: visible; }
+.actual__subir:active { background: #2b2f37; }
+
+.resultado__ayuda { margin-top: 10px; font-size: 14.5px; }
+
+.grupo { margin-top: 20px; }
+
 
 .grupo h3 {
   display: flex;
@@ -284,6 +442,8 @@ button {
   text-align: left;
 }
 
+/* Con teclado, la opción enfocada no queda escondida atrás de la barra fija. */
+button.opcion { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 84px); }
 button.opcion:active { background: #2a2e36; }
 button.opcion:focus-visible { outline-offset: -3px; border-radius: var(--radio); }
 
