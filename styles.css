@@ -45,6 +45,19 @@ body {
   margin-inline: auto;
 }
 
+/* Instalada en el iPhone, la página pasa por debajo de la hora y la batería.
+   Esta franja lo tapa. En Safari mide 0 y no se ve. */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--fondo);
+}
+
 h1, h2, h3, h4, p { margin: 0; }
 
 button {
