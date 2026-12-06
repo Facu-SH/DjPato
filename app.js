@@ -316,4 +316,14 @@
   window.addEventListener('popstate', render);
   window.addEventListener('hashchange', render);
   render();
+
+  // Sin conexión: sw.js guarda la web en el teléfono para que abra aunque no haya señal.
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js')
+        .then(function () { return navigator.serviceWorker.ready; })
+        .then(function (registro) { registro.active.postMessage('actualizar'); })
+        .catch(function () { /* sin service worker anda igual, pero necesita conexión */ });
+    });
+  }
 })();
