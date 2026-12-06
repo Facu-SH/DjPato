@@ -442,6 +442,8 @@ button {
   text-align: left;
 }
 
+/* Con teclado, la opción enfocada no queda escondida atrás de la barra fija. */
+button.opcion { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 84px); }
 button.opcion:active { background: #2a2e36; }
 button.opcion:focus-visible { outline-offset: -3px; border-radius: var(--radio); }
 
