@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DjPato – Mezcla armónica</title>
+  <meta name="description" content="Elegí la tonalidad Camelot del tema que está sonando y mirá a cuáles podés pasar y por qué.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#1a1c21">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DjPato">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script src="camelot.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="cabecera">
+    <div class="marca">
+      <h1>DjPato</h1>
+      <p>Mezcla armónica con Camelot</p>
+    </div>
+    <button type="button" class="boton-suave" id="ir-guia">Guía rápida</button>
+  </header>
+
+  <main>
+    <section class="deck" aria-labelledby="deck-titulo">
+      <h2 id="deck-titulo" class="deck__titulo">¿En qué tonalidad estás?</h2>
+      <h3 class="deck__modo" id="modo-A">Menores (A)</h3>
+      <div class="pads" id="pads-A" role="group" aria-labelledby="modo-A"></div>
+      <h3 class="deck__modo" id="modo-B">Mayores (B)</h3>
+      <div class="pads" id="pads-B" role="group" aria-labelledby="modo-B"></div>
+    </section>
+
+    <noscript>
+      <p class="aviso-js">Esta página necesita JavaScript para funcionar. Activalo en el navegador y recargá.</p>
+    </noscript>
+
+    <div id="resultado" class="resultado"></div>
+    <p id="aviso" class="sr" role="status" aria-live="polite"></p>
+
+    <section id="guia" class="guia" aria-labelledby="guia-titulo">
+      <h2 id="guia-titulo" tabindex="-1">Guía rápida</h2>
+
+      <h3>Cómo se lee la rueda</h3>
+      <figure class="rueda">
+        <svg id="rueda" viewBox="-160 -160 320 320" role="img" aria-labelledby="rueda-desc"></svg>
+        <figcaption id="rueda-desc">Rueda Camelot: el anillo de adentro son las menores (A) y el de afuera las mayores (B). Si elegiste una tonalidad, quedan prendidas las que mezclan.</figcaption>
+      </figure>
+      <ul class="guia__lista">
+        <li>Es un reloj de 12 posiciones. El <strong>número</strong> dice en qué hora de la rueda está el tema.</li>
+        <li>La <strong>letra</strong> dice el modo: <strong>A es menor</strong> (más oscuro o tenso) y <strong>B es mayor</strong> (más luminoso).</li>
+        <li>Las posiciones vecinas comparten casi todas las notas. Por eso mezclan bien: no chocan.</li>
+        <li>La rueda da la vuelta: después del 12 viene el 1, y antes del 1 está el 12.</li>
+      </ul>
+
+      <h3>Cómo usarla</h3>
+      <ul class="guia__lista">
+        <li>Tocá la tonalidad del tema que está sonando. Quedan prendidas las que mezclan y se apagan las demás.</li>
+        <li>Tocá una opción para pasar a esa tonalidad y seguir encadenando. El botón atrás del navegador te devuelve a la anterior.</li>
+        <li>La tonalidad queda en la dirección (por ejemplo, <span class="nowrap">…/DjPato/#8A</span>): podés guardarla o compartirla.</li>
+        <li>Si tu software te muestra la tonalidad como nombre musical (Am, C, F♯m…), cada botón lo tiene abajo del código.</li>
+      </ul>
+
+      <h3>Los tipos de mezcla</h3>
+      <p class="guia__nota" id="guia-ejemplo">Los ejemplos salen de 8A (La menor).</p>
+      <div id="guia-mezclas"></div>
+
+      <h3>Ojo con el pitch</h3>
+      <p>Si movés el pitch sin <em>key lock</em> (o master tempo), también cambiás la tonalidad: cada 6&nbsp;% más o menos es medio tono, o sea 7 lugares en la rueda. Con el key lock activado, la tonalidad no se mueve.</p>
+
+      <button type="button" class="boton-suave" id="volver">Volver a las tonalidades</button>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Basado en la tabla de mezcla armónica de DJ.Studio.</p>
+  </footer>
+</body>
+</html>
