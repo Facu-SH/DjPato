@@ -30,10 +30,13 @@
   <main>
     <section class="deck" aria-labelledby="deck-titulo">
       <h2 id="deck-titulo" class="deck__titulo">¿En qué tonalidad estás?</h2>
-      <h3 class="deck__modo" id="modo-A">Menores (A)</h3>
-      <div class="pads" id="pads-A" role="group" aria-labelledby="modo-A"></div>
-      <h3 class="deck__modo" id="modo-B">Mayores (B)</h3>
-      <div class="pads" id="pads-B" role="group" aria-labelledby="modo-B"></div>
+      <p class="deck__ayuda">Adentro, las menores (A). Afuera, las mayores (B).</p>
+      <div class="rueda">
+        <svg id="rueda" viewBox="-180 -180 360 360" aria-hidden="true" focusable="false"></svg>
+        <div class="rueda__centro" id="rueda-centro" aria-hidden="true"></div>
+        <div class="rueda__grupo" id="pads-A" role="group" aria-label="Menores (A)"></div>
+        <div class="rueda__grupo" id="pads-B" role="group" aria-label="Mayores (B)"></div>
+      </div>
       <ul class="leyenda" id="leyenda" aria-label="Qué significa cada color" hidden>
         <li class="grupo--segura">Seguras</li>
         <li class="grupo--giro">Para dar un giro</li>
@@ -52,25 +55,21 @@
       <h2 id="guia-titulo" tabindex="-1">Guía rápida</h2>
 
       <h3>Cómo se lee la rueda</h3>
-      <figure class="rueda">
-        <svg id="rueda" viewBox="-160 -160 320 320" role="img" aria-labelledby="rueda-desc"></svg>
-        <figcaption id="rueda-desc">Rueda Camelot: el anillo de adentro son las menores (A) y el de afuera las mayores (B). Si elegiste una tonalidad, quedan prendidas las que mezclan.</figcaption>
-      </figure>
       <ul class="guia__lista">
         <li>Es un reloj de 12 posiciones. El <strong>número</strong> dice en qué hora de la rueda está el tema.</li>
-        <li>La <strong>letra</strong> dice el modo: <strong>A es menor</strong> (más oscuro o tenso) y <strong>B es mayor</strong> (más luminoso).</li>
+        <li>La <strong>letra</strong> dice el modo: <strong>A es menor</strong> (más oscuro o tenso) y va en el anillo de adentro; <strong>B es mayor</strong> (más luminoso) y va en el de afuera.</li>
         <li>Las posiciones vecinas comparten casi todas las notas. Por eso mezclan bien: no chocan.</li>
         <li>La rueda da la vuelta: después del 12 viene el 1, y antes del 1 está el 12.</li>
       </ul>
 
       <h3>Cómo usarla</h3>
       <ul class="guia__lista">
-        <li>Tocá la tonalidad del tema que está sonando. Quedan prendidas las que mezclan y se apagan las demás.</li>
-        <li>Cada botón prendido dice qué mezcla es. El color avisa el tipo: <strong>verde</strong>, segura; <strong>amarillo</strong>, un giro; <strong>azul</strong>, efecto especial.</li>
-        <li>Tocá un botón prendido o una opción de la lista para pasar a esa tonalidad y seguir encadenando.</li>
+        <li>Tocá en la rueda la tonalidad del tema que está sonando. Quedan prendidas las que mezclan y se apagan las demás.</li>
+        <li>Cada tonalidad prendida dice qué mezcla es. El color avisa el tipo: <strong>verde</strong>, segura; <strong>amarillo</strong>, un giro; <strong>azul</strong>, efecto especial.</li>
+        <li>Tocá una tonalidad prendida o una opción de la lista para pasar a esa tonalidad y seguir encadenando.</li>
         <li>Arriba de la lista queda el camino que venís armando. Tocá un paso para volver ahí; el botón atrás del navegador hace lo mismo.</li>
         <li>La tonalidad queda en la dirección (por ejemplo, <span class="nowrap">…/DjPato/#8A</span>): podés guardarla o compartirla.</li>
-        <li>Si tu software te muestra la tonalidad como nombre musical (Am, C, F♯m…), cada botón lo tiene abajo del código.</li>
+        <li>Si tu software te muestra la tonalidad como nombre musical (Am, C, F♯m…), cada tonalidad lo tiene abajo del código.</li>
         <li>Anda sin señal: abrila una vez con conexión y después abre igual.</li>
       </ul>
 
@@ -81,7 +80,7 @@
       <h3>Ojo con el pitch</h3>
       <p>Si movés el pitch sin <em>key lock</em> (o master tempo), también cambiás la tonalidad: cada 6&nbsp;% más o menos es medio tono, o sea 7 lugares en la rueda. Con el key lock activado, la tonalidad no se mueve.</p>
 
-      <button type="button" class="boton-suave" id="volver">Volver a las tonalidades</button>
+      <button type="button" class="boton-suave" id="volver">Volver a la rueda</button>
     </section>
   </main>
 
