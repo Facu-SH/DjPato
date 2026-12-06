@@ -2,7 +2,7 @@
 
 :root {
   --fondo: #1a1c21;        /* chasis de controladora */
-  --deck: #111317;         /* panel hundido de los pads */
+  --deck: #111317;         /* fondo de las etiquetas */
   --superficie: #22252c;
   --linea: #30333b;
   --texto: #eef0f4;
@@ -126,34 +126,40 @@ button {
 .grupo--giro, [data-grupo="giro"] { --c: var(--giro); }
 .grupo--especial, [data-grupo="especial"] { --c: var(--especial); }
 
-/* ---------- Deck de pads ---------- */
-
-.deck {
-  background: var(--deck);
-  border-radius: 20px;
-  padding: 14px 12px 16px;
-  box-shadow: inset 0 0 0 1px #262930, inset 0 2px 10px rgba(0, 0, 0, 0.45);
-}
+/* ---------- Rueda para elegir la tonalidad ---------- */
 
 .deck__titulo {
   font-size: 17px;
   font-weight: 700;
-  padding-inline: 2px;
 }
 
-.deck__titulo + .deck__modo { margin-top: 10px; }
-
-.deck__modo {
-  margin: 18px 2px 8px;
+.deck__ayuda {
+  margin-top: 2px;
   font-size: 13.5px;
-  font-weight: 600;
   color: var(--tenue);
 }
 
-.pads {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 14px 8px; /* entre filas entra la etiqueta de la mezcla */
+.rueda {
+  position: relative;
+  /* un poco más ancha que la columna: los sectores quedan más grandes para el dedo */
+  width: calc(100% + 16px);
+  max-width: 440px;
+  margin: 10px -8px 0;
+  aspect-ratio: 1;
+}
+
+@media (min-width: 456px) {
+  .rueda { margin-inline: auto; }
+}
+
+.rueda svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible; /* el borde blanco de la actual sobresale un poco */
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Color por número: --h es el tono; A más pastel, B más saturada (como la tabla). */
@@ -165,80 +171,149 @@ button {
   color: var(--tinta-pad);
 }
 
+.rueda__sector { cursor: pointer; }
+
+.rueda__sector path {
+  fill: hsl(var(--h) var(--s) var(--l));
+  stroke: var(--fondo);
+  stroke-width: 2.5;
+  transition: fill 0.18s ease;
+}
+
+.rueda__sector:active path { filter: brightness(1.15); }
+
+/* Apagado: no mezcla con la elegida, pero se puede tocar igual. */
+.rueda__sector.is-off path { fill: hsl(var(--h) 16% 18%); }
+
+.rueda__sector.is-actual path {
+  stroke: #fff;
+  stroke-width: 4;
+}
+
+/* Los botones van arriba del dibujo. Los toques pasan de largo y los recibe
+   el sector entero; el botón queda para el teclado y el lector de pantalla. */
+.rueda__grupo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .pad {
-  position: relative;
-  appearance: none;
-  -webkit-appearance: none;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 46px;
+  min-height: 46px;
+  padding: 0;
   border: 0;
-  border-radius: 11px;
-  min-height: 58px;
-  padding: 4px 2px 12px; /* abajo queda lugar para la etiqueta */
+  border-radius: 12px;
+  background: none;
+  color: var(--tinta-pad);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1px;
-  box-shadow:
-    inset 0 0 0 1px hsl(var(--h) 90% 88% / 0.5),
-    0 0 16px -3px hsl(var(--h) 95% 62% / 0.55);
-  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.08s ease;
+  pointer-events: none;
+  transition: color 0.18s ease;
 }
 
-.pad:active { transform: scale(0.95); }
+.pad--B {
+  width: 58px;
+  min-height: 50px;
+}
+
+.pad:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px var(--tinta-pad);
+}
 
 .pad__clave {
-  font: 800 19px/1 var(--f-clave);
+  font: 800 16px/1 var(--f-clave);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
 
+.pad--B .pad__clave { font-size: 17px; }
+
 .pad__nombre {
-  font-size: 11.5px;
+  font-size: 10px;
+  line-height: 1.1;
   font-weight: 600;
-  opacity: 0.78;
+  opacity: 0.8;
 }
 
-/* Apagado: no mezcla con la elegida, pero se puede tocar igual. */
-.pad.is-off {
-  background-color: hsl(var(--h) 16% 18%);
-  color: hsl(var(--h) 22% 62%);
-  box-shadow: inset 0 0 0 1px hsl(var(--h) 24% 28%);
-}
+.pad--B .pad__nombre { font-size: 10.5px; }
 
-.pad.is-actual {
-  box-shadow:
-    inset 0 0 0 2px var(--tinta-pad),
-    0 0 0 3px #fff,
-    0 0 26px 2px hsl(var(--h) 95% 62% / 0.75);
-}
+.pad.is-off { color: hsl(var(--h) 22% 62%); }
 
-.pad.is-actual:focus-visible { outline-offset: 6px; }
-
-/* Etiqueta del pad prendido: qué mezcla es, con el color de su grupo.
-   Va montada sobre el borde de abajo para no mover el código ni el nombre. */
+/* Etiqueta de la tonalidad prendida: qué mezcla es, con el color de su grupo. */
 .pad__mezcla {
-  position: absolute;
-  left: 50%;
-  bottom: -9px;
-  transform: translateX(-50%);
-  min-width: 34px;
-  padding: 3px 6px;
+  margin-top: 2px;
+  padding: 2px 4px;
   border-radius: 999px;
   background: var(--deck);
-  box-shadow: 0 0 0 1.5px var(--c);
+  box-shadow: 0 0 0 1px var(--c);
   color: var(--c);
-  font: 800 11px/1 var(--f-texto);
+  font: 800 9px/1 var(--f-texto);
   white-space: nowrap;
 }
 
+.pad--B .pad__mezcla {
+  padding: 2px 5px;
+  font-size: 9.5px;
+}
+
 .pad__mezcla:empty { display: none; }
+
+/* El centro de la rueda: dónde estás. */
+.rueda__centro {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 33%;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.rueda__clave {
+  font: 800 40px/1 var(--f-clave);
+  letter-spacing: -0.03em;
+  color: hsl(var(--h) 85% 70%);
+  text-shadow: 0 0 22px hsl(var(--h) 95% 60% / 0.45);
+}
+
+.rueda__nombre {
+  margin-top: 3px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.rueda__cifrado {
+  font-size: 13px;
+  color: var(--tenue);
+}
+
+.rueda__pista {
+  max-width: 8em;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--tenue);
+}
 
 .leyenda {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
-  margin: 16px 2px 0;
+  justify-content: center;
+  margin: 14px 0 0;
   padding: 0;
   font-size: 12.5px;
   color: var(--tenue);
@@ -539,44 +614,6 @@ button.opcion:focus-visible { outline-offset: -3px; border-radius: var(--radio);
 
 .guia__nota { font-size: 14.5px; color: var(--tenue); }
 
-.rueda {
-  margin: 4px auto 14px;
-  max-width: 320px;
-}
-
-.rueda svg { display: block; width: 100%; height: auto; }
-
-.rueda figcaption {
-  margin-top: 8px;
-  font-size: 13.5px;
-  color: var(--tenue);
-  text-align: center;
-}
-
-.rueda__sector path {
-  fill: hsl(var(--h) var(--s) var(--l));
-  stroke: var(--fondo);
-  stroke-width: 2;
-}
-
-.rueda__sector text {
-  font: 800 13px var(--f-clave);
-  fill: var(--tinta-pad);
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-
-.rueda__sector.is-off path { fill: hsl(var(--h) 16% 20%); }
-.rueda__sector.is-off text { fill: hsl(var(--h) 20% 58%); }
-.rueda__sector.is-actual path { stroke: #fff; stroke-width: 3; }
-
-.rueda__centro {
-  font: 800 22px var(--f-clave);
-  fill: var(--texto);
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-
 .guia__grupo { margin-top: 14px; }
 
 .guia__grupo h4 {
@@ -632,5 +669,4 @@ button.opcion:focus-visible { outline-offset: -3px; border-radius: var(--radio);
     animation: none !important;
     scroll-behavior: auto !important;
   }
-  .pad:active { transform: none; }
 }

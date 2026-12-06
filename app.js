@@ -18,6 +18,7 @@
   var $resultado = document.getElementById('resultado');
   var $aviso = document.getElementById('aviso');
   var $rueda = document.getElementById('rueda');
+  var $centro = document.getElementById('rueda-centro');
   var $leyenda = document.getElementById('leyenda');
 
   function claveActual() {
@@ -60,17 +61,52 @@
     window.scrollTo({ top: 0, behavior: movimientoReducido.matches ? 'auto' : 'smooth' });
   }
 
-  /* ---------- Pads (24 botones) ---------- */
+  /* ---------- Rueda (24 botones) ---------- */
 
-  function armarPads() {
+  var SVG = 'http://www.w3.org/2000/svg';
+  // Radios dentro del dibujo (va de −180 a 180): adentro las menores (A), afuera las mayores (B).
+  var ANILLOS = { A: [64, 124], B: [126, 180] };
+  // A qué distancia del centro va el texto: un poco hacia afuera, donde el sector es más ancho.
+  var RADIO_TEXTO = { A: 98, B: 153 };
+  var sectores = {};
+
+  function punto(r, grados) {
+    var a = grados * Math.PI / 180;
+    return [+(r * Math.cos(a)).toFixed(2), +(r * Math.sin(a)).toFixed(2)];
+  }
+
+  function sector(r1, r2, a1, a2) {
+    var p1 = punto(r2, a1), p2 = punto(r2, a2), p3 = punto(r1, a2), p4 = punto(r1, a1);
+    return 'M' + p1 + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + p2 + 'L' + p3 + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + p4 + 'Z';
+  }
+
+  // Cada tonalidad tiene dos partes: el sector dibujado (se toca en cualquier lado)
+  // y un botón de verdad en el medio, para el teclado y el lector de pantalla.
+  function armarRueda() {
     ['A', 'B'].forEach(function (letra) {
       var contenedor = document.getElementById('pads-' + letra);
+      var r = ANILLOS[letra];
       for (var n = 1; n <= 12; n++) {
         var i = C.info(n + letra);
+        var centro = n * 30 - 90; // el 12 arriba, como un reloj
+
+        var g = document.createElementNS(SVG, 'g');
+        g.setAttribute('class', 'rueda__sector tinte-' + letra);
+        g.setAttribute('data-clave', i.clave);
+        g.style.setProperty('--h', TONO[n]);
+        var forma = document.createElementNS(SVG, 'path');
+        forma.setAttribute('d', sector(r[0], r[1], centro - 15, centro + 15));
+        g.appendChild(forma);
+        $rueda.appendChild(g);
+        sectores[i.clave] = g;
+
+        var medio = punto(RADIO_TEXTO[letra], centro);
         var b = document.createElement('button');
         b.type = 'button';
-        b.className = 'pad chip tinte-' + letra;
+        b.className = 'pad pad--' + letra;
         b.style.setProperty('--h', TONO[n]);
+        b.style.left = (50 + medio[0] / 3.6).toFixed(2) + '%';
+        b.style.top = (50 + medio[1] / 3.6).toFixed(2) + '%';
         b.dataset.clave = i.clave;
         b.setAttribute('aria-pressed', 'false');
         b.innerHTML = '<span class="pad__clave">' + i.clave + '</span>' +
@@ -80,6 +116,11 @@
         contenedor.appendChild(b);
         pads[i.clave] = b;
       }
+    });
+
+    $rueda.addEventListener('click', function (e) {
+      var g = e.target.closest('g[data-clave]');
+      if (g) ir(g.getAttribute('data-clave'), false);
     });
   }
 
@@ -93,6 +134,8 @@
       var conEtiqueta = !!mezcla && clave !== actual; // la actual ya tiene su aro blanco
       b.classList.toggle('is-off', !prendido);
       b.classList.toggle('is-actual', clave === actual);
+      sectores[clave].classList.toggle('is-off', !prendido);
+      sectores[clave].classList.toggle('is-actual', clave === actual);
       b.setAttribute('aria-pressed', String(clave === actual));
       // La etiqueta dice qué mezcla es, con el color de su grupo.
       b.lastChild.textContent = conEtiqueta ? mezcla.corto : '';
@@ -102,6 +145,20 @@
       b.setAttribute('aria-label', etiqueta);
     });
     $leyenda.hidden = !actual;
+
+    // El sector actual va último para que su borde blanco quede arriba de los vecinos.
+    if (actual) $rueda.appendChild(sectores[actual]);
+
+    // El centro de la rueda muestra dónde estás.
+    if (actual) {
+      var a = C.info(actual);
+      $centro.style.setProperty('--h', TONO[a.numero]);
+      $centro.innerHTML = '<span class="rueda__clave">' + a.clave + '</span>' +
+        '<span class="rueda__nombre">' + a.solfeo + '</span>' +
+        '<span class="rueda__cifrado">' + a.nombre + '</span>';
+    } else {
+      $centro.innerHTML = '<span class="rueda__pista">Tocá tu tonalidad</span>';
+    }
   }
 
   /* ---------- Opciones ---------- */
@@ -168,7 +225,7 @@
         '<span class="actual__clave">' + i.clave + '</span>' +
         '<span class="actual__nombre">' + i.solfeo + ' <span class="tenue">(' + i.nombre + ')</span></span>' +
       '</h2>' +
-      '<button type="button" class="actual__subir" id="subir" aria-label="Subir a las tonalidades">' + FLECHA_ARRIBA + '</button>' +
+      '<button type="button" class="actual__subir" id="subir" aria-label="Subir a la rueda">' + FLECHA_ARRIBA + '</button>' +
       '</div>' +
       '<p class="resultado__ayuda tenue">Tocá una opción para pasar a esa tonalidad.</p>';
     C.GRUPOS.forEach(function (g) {
@@ -183,38 +240,7 @@
     $resultado.innerHTML = html;
   }
 
-  /* ---------- Rueda (guía) ---------- */
-
-  function punto(r, grados) {
-    var a = grados * Math.PI / 180;
-    return [+(r * Math.cos(a)).toFixed(2), +(r * Math.sin(a)).toFixed(2)];
-  }
-
-  function sector(r1, r2, a1, a2) {
-    var p1 = punto(r2, a1), p2 = punto(r2, a2), p3 = punto(r1, a2), p4 = punto(r1, a1);
-    return 'M' + p1 + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + p2 + 'L' + p3 + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + p4 + 'Z';
-  }
-
-  function armarRueda(actual, alcanzables) {
-    var anillos = { A: [58, 102], B: [104, 156] };
-    var svg = '';
-    ['A', 'B'].forEach(function (letra) {
-      for (var n = 1; n <= 12; n++) {
-        var clave = n + letra;
-        var centro = n * 30 - 90; // el 12 arriba, como un reloj
-        var r = anillos[letra];
-        var clase = 'rueda__sector tinte-' + letra;
-        if (actual && !alcanzables[clave]) clase += ' is-off';
-        if (clave === actual) clase += ' is-actual';
-        var t = punto((r[0] + r[1]) / 2, centro);
-        svg += '<g class="' + clase + '" style="--h:' + TONO[n] + '">' +
-          '<path d="' + sector(r[0], r[1], centro - 14.2, centro + 14.2) + '"/>' +
-          '<text x="' + t[0] + '" y="' + t[1] + '">' + clave + '</text></g>';
-      }
-    });
-    svg += '<text class="rueda__centro" x="0" y="0">' + (actual || 'Camelot') + '</text>';
-    $rueda.innerHTML = svg;
-  }
+  /* ---------- Guía ---------- */
 
   function armarGuiaMezclas(actual) {
     var base = actual || '8A';
@@ -258,7 +284,6 @@
 
     actualizarPads(actual, alcanzables);
     armarResultado(actual, opciones, camino);
-    armarRueda(actual, alcanzables);
     armarGuiaMezclas(actual);
 
     document.title = actual ? actual + ' – DjPato' : 'DjPato – Mezcla armónica';
@@ -282,7 +307,7 @@
 
   /* ---------- Arranque ---------- */
 
-  armarPads();
+  armarRueda();
 
   $resultado.addEventListener('click', function (e) {
     var b = e.target.closest('button');
@@ -304,7 +329,7 @@
 
   document.getElementById('volver').addEventListener('click', subir);
 
-  // La flecha para subir aparece recién cuando los botones quedaron fuera de vista.
+  // La flecha para subir aparece recién cuando la rueda quedó fuera de vista.
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entradas) {
       document.body.classList.toggle('pads-lejos', !entradas[entradas.length - 1].isIntersecting);
