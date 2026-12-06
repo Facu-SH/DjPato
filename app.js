@@ -127,7 +127,8 @@
       '<span class="opcion__clave chip tinte-' + d.letra + '" style="--h:' + TONO[d.numero] + '">' + d.clave + '</span>' +
       '<span class="opcion__cuerpo">' +
         '<span class="opcion__mezcla">' + o.mezcla.nombre + '</span>' +
-        '<span class="opcion__destino">' + d.solfeo + ' <span class="tenue">(' + d.nombre + ')</span></span>' +
+        // En la mezcla perfecta el nombre ya está en la barra de arriba: no se repite.
+        (quieta ? '' : '<span class="opcion__destino">' + d.solfeo + ' <span class="tenue">(' + d.nombre + ')</span></span>') +
         '<span class="opcion__texto">' + o.texto + '</span>' +
         medidor(o.mezcla.comunes) +
       '</span>' +
