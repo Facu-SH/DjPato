@@ -13,6 +13,7 @@
   var $resultado = document.getElementById('resultado');
   var $aviso = document.getElementById('aviso');
   var $rueda = document.getElementById('rueda');
+  var $leyenda = document.getElementById('leyenda');
 
   function claveActual() {
     var crudo = location.hash.replace(/^#/, '');
@@ -45,7 +46,8 @@
         b.dataset.clave = i.clave;
         b.setAttribute('aria-pressed', 'false');
         b.innerHTML = '<span class="pad__clave">' + i.clave + '</span>' +
-          '<span class="pad__nombre" aria-hidden="true">' + i.nombre + '</span>';
+          '<span class="pad__nombre" aria-hidden="true">' + i.nombre + '</span>' +
+          '<span class="pad__mezcla" aria-hidden="true"></span>';
         b.addEventListener('click', function () { ir(this.dataset.clave, false); });
         contenedor.appendChild(b);
         pads[i.clave] = b;
@@ -53,18 +55,25 @@
     });
   }
 
+  // alcanzables: clave → la mezcla que te lleva ahí desde la actual.
   function actualizarPads(actual, alcanzables) {
     C.TODAS.forEach(function (clave) {
       var b = pads[clave];
       var i = C.info(clave);
-      var prendido = !actual || !!alcanzables[clave];
+      var mezcla = alcanzables[clave];
+      var prendido = !actual || !!mezcla;
+      var conEtiqueta = !!mezcla && clave !== actual; // la actual ya tiene su aro blanco
       b.classList.toggle('is-off', !prendido);
       b.classList.toggle('is-actual', clave === actual);
       b.setAttribute('aria-pressed', String(clave === actual));
+      // La etiqueta dice qué mezcla es, con el color de su grupo.
+      b.lastChild.textContent = conEtiqueta ? mezcla.corto : '';
+      if (conEtiqueta) b.dataset.grupo = mezcla.grupo; else delete b.dataset.grupo;
       var etiqueta = clave + ', ' + i.solfeo + ' (' + i.nombre + ')';
-      if (actual && clave !== actual) etiqueta += prendido ? ', mezcla con ' + actual : ', no mezcla con ' + actual;
+      if (actual && clave !== actual) etiqueta += prendido ? ', ' + mezcla.nombre + ' desde ' + actual : ', no mezcla con ' + actual;
       b.setAttribute('aria-label', etiqueta);
     });
+    $leyenda.hidden = !actual;
   }
 
   /* ---------- Opciones ---------- */
@@ -191,7 +200,7 @@
 
     var opciones = actual ? C.opciones(actual) : [];
     var alcanzables = {};
-    opciones.forEach(function (o) { alcanzables[o.destino.clave] = true; });
+    opciones.forEach(function (o) { alcanzables[o.destino.clave] = o.mezcla; });
 
     actualizarPads(actual, alcanzables);
     armarResultado(actual, opciones);

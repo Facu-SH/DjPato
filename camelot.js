@@ -21,34 +21,35 @@
   ];
 
   // Cada mezcla: cómo se calcula el destino y por qué funciona.
+  // corto = la etiqueta que va en el botón de la tonalidad cuando queda prendido.
   // n = número (1–12), l = letra ('A' menor, 'B' mayor).
   var MEZCLAS = [
     {
-      id: 'perfecta', grupo: 'segura', nombre: 'Mezcla perfecta', regla: 'Mismo número, misma letra', comunes: 7,
+      id: 'perfecta', grupo: 'segura', nombre: 'Mezcla perfecta', corto: 'Igual', regla: 'Mismo número, misma letra', comunes: 7,
       destino: function (n, l) { return [n, l]; },
       texto: function () { return 'Misma tonalidad. Comparten las 7 notas: no hay forma de que choque.'; },
       guia: 'El tema que entra está en la misma tonalidad. Es la mezcla más segura que existe.'
     },
     {
-      id: 'menos1', grupo: 'segura', nombre: 'Mezcla −1', regla: 'Un número menos, misma letra', comunes: 6,
+      id: 'menos1', grupo: 'segura', nombre: 'Mezcla −1', corto: '−1', regla: 'Un número menos, misma letra', comunes: 6,
       destino: function (n, l) { return [n - 1, l]; },
       texto: function () { return 'Un lugar atrás en la rueda. Cambia una sola nota y la energía baja un toque.'; },
       guia: 'Cambia una sola nota: suena natural y baja apenas la energía.'
     },
     {
-      id: 'mas1', grupo: 'segura', nombre: 'Mezcla +1', regla: 'Un número más, misma letra', comunes: 6,
+      id: 'mas1', grupo: 'segura', nombre: 'Mezcla +1', corto: '+1', regla: 'Un número más, misma letra', comunes: 6,
       destino: function (n, l) { return [n + 1, l]; },
       texto: function () { return 'Un lugar adelante en la rueda. Cambia una sola nota y la energía sube un toque.'; },
       guia: 'Cambia una sola nota: suena natural y sube apenas la energía.'
     },
     {
-      id: 'energia', grupo: 'giro', nombre: 'Energy Boost', regla: 'Dos números más, misma letra', comunes: 5,
+      id: 'energia', grupo: 'giro', nombre: 'Energy Boost', corto: 'Boost', regla: 'Dos números más, misma letra', comunes: 5,
       destino: function (n, l) { return [n + 2, l]; },
       texto: function () { return 'Dos lugares adelante: todo sube un tono entero. La energía pega un salto; mezclá corto.'; },
       guia: 'Todo sube un tono entero y la pista se levanta. Funciona mejor en una transición corta.'
     },
     {
-      id: 'escala', grupo: 'giro', nombre: 'Cambio de escala', regla: 'Mismo número, la otra letra', comunes: 7,
+      id: 'escala', grupo: 'giro', nombre: 'Cambio de escala', corto: 'Escala', regla: 'Mismo número, la otra letra', comunes: 7,
       destino: function (n, l) { return [n, otra(l)]; },
       texto: function (o) {
         return o.letra === 'A'
@@ -58,7 +59,7 @@
       guia: 'Comparten todas las notas, pero cambia el clima: de menor a mayor se alegra; al revés, se oscurece.'
     },
     {
-      id: 'diagonal', grupo: 'giro', nombre: 'Mezcla diagonal', regla: 'De A: un número menos en B. De B: un número más en A', comunes: 6,
+      id: 'diagonal', grupo: 'giro', nombre: 'Mezcla diagonal', corto: 'Diag.', regla: 'De A: un número menos en B. De B: un número más en A', comunes: 6,
       destino: function (n, l) { return l === 'A' ? [n - 1, 'B'] : [n + 1, 'A']; },
       texto: function (o) {
         return o.letra === 'A'
@@ -68,13 +69,13 @@
       guia: 'Cambiás de modo y de posición a la vez, pero cambia una sola nota. Sirve para cambiar el clima sin que choque.'
     },
     {
-      id: 'jaws', grupo: 'especial', nombre: 'Jaw’s Mix', regla: 'Siete números más, misma letra', comunes: 2,
+      id: 'jaws', grupo: 'especial', nombre: 'Jaw’s Mix', corto: 'Jaw’s', regla: 'Siete números más, misma letra', comunes: 2,
       destino: function (n, l) { return [n + 7, l]; },
       texto: function () { return 'Siete lugares adelante = medio tono más arriba. Salto dramático: hacelo en un corte, no en una mezcla larga.'; },
       guia: 'Todo sube medio tono, como el cambio de tono al final de una canción. Choca si mezclás largo: usalo en un corte o un drop.'
     },
     {
-      id: 'mood', grupo: 'especial', nombre: 'Mood Shifter', regla: 'De A: tres números más en B. De B: tres menos en A', comunes: 4,
+      id: 'mood', grupo: 'especial', nombre: 'Mood Shifter', corto: 'Mood', regla: 'De A: tres números más en B. De B: tres menos en A', comunes: 4,
       destino: function (n, l) { return l === 'A' ? [n + 3, 'B'] : [n - 3, 'A']; },
       texto: function (o, d) {
         return 'De ' + o.solfeo + ' a ' + d.solfeo + ': misma nota base, el ánimo da vuelta de golpe.';

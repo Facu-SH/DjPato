@@ -108,6 +108,11 @@ button {
 
 .boton-suave:active { background: #2b2f37; }
 
+/* Color de cada grupo de mezclas (el de la tabla). */
+.grupo--segura, [data-grupo="segura"] { --c: var(--segura); }
+.grupo--giro, [data-grupo="giro"] { --c: var(--giro); }
+.grupo--especial, [data-grupo="especial"] { --c: var(--especial); }
+
 /* ---------- Deck de pads ---------- */
 
 .deck {
@@ -123,8 +128,10 @@ button {
   padding-inline: 2px;
 }
 
+.deck__titulo + .deck__modo { margin-top: 10px; }
+
 .deck__modo {
-  margin: 12px 2px 8px;
+  margin: 18px 2px 8px;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--tenue);
@@ -133,7 +140,7 @@ button {
 .pads {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
+  gap: 14px 8px; /* entre filas entra la etiqueta de la mezcla */
 }
 
 /* Color por número: --h es el tono; A más pastel, B más saturada (como la tabla). */
@@ -151,8 +158,8 @@ button {
   -webkit-appearance: none;
   border: 0;
   border-radius: 11px;
-  min-height: 56px;
-  padding: 6px 2px;
+  min-height: 58px;
+  padding: 4px 2px 12px; /* abajo queda lugar para la etiqueta */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -194,6 +201,52 @@ button {
 
 .pad.is-actual:focus-visible { outline-offset: 6px; }
 
+/* Etiqueta del pad prendido: qué mezcla es, con el color de su grupo.
+   Va montada sobre el borde de abajo para no mover el código ni el nombre. */
+.pad__mezcla {
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%);
+  min-width: 34px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: var(--deck);
+  box-shadow: 0 0 0 1.5px var(--c);
+  color: var(--c);
+  font: 800 11px/1 var(--f-texto);
+  white-space: nowrap;
+}
+
+.pad__mezcla:empty { display: none; }
+
+.leyenda {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 16px 2px 0;
+  padding: 0;
+  font-size: 12.5px;
+  color: var(--tenue);
+}
+
+.leyenda[hidden] { display: none; }
+
+.leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leyenda li::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
 /* ---------- Resultado ---------- */
 
 .vacio {
@@ -234,9 +287,6 @@ button {
 
 .grupo { margin-top: 22px; }
 
-.grupo--segura { --c: var(--segura); }
-.grupo--giro { --c: var(--giro); }
-.grupo--especial { --c: var(--especial); }
 
 .grupo h3 {
   display: flex;
